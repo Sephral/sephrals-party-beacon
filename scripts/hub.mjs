@@ -16,7 +16,7 @@
  */
 
 export const HUB_LIB_VERSION = 5;
-export const CATALOG_REVISION = 2026121802;
+export const CATALOG_REVISION = 2026121803;
 
 const REGISTRY_KEY = "sephralsHub";
 const WINDOW_ID = "sephrals-hub";
@@ -113,9 +113,9 @@ const CATALOG = [
   { id: "sephrals-module-loadouts", title: "Module Loadouts", listed: true,
     text: { en: "Save your active modules as loadouts and switch with one click.",
       de: "Speichere deine aktiven Module als Loadouts und wechsle mit einem Klick." } },
-  { id: "sephrals-party-beacon", title: "Party Beacon", listed: false, released: false,
-    text: { en: "Mark the party on the world map and open its members, inventory and treasury in one window.",
-      de: "Markiere die Gruppe auf der Weltkarte und öffne Mitglieder, Inventar und Kasse in einem Fenster." } },
+  { id: "sephrals-party-beacon", title: "Party Beacon", listed: false,
+    text: { en: "Mark the party on the world map and open its members, inventory, treasury and notes in one window.",
+      de: "Markiere die Gruppe auf der Weltkarte und öffne Mitglieder, Inventar, Kasse und Notizen in einem Fenster." } },
   { id: "sephrals-performance-doctor", title: "Performance Doctor", listed: false,
     text: { en: "Finds out why Foundry runs slowly and helps fix it.",
       de: "Findet heraus, warum Foundry langsam läuft, und hilft beim Beheben." } },
