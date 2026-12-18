@@ -1,0 +1,113 @@
+<div class="spb-manage-body">
+  {{#if showEditor}}
+  <div class="spb-editor spb-scroll" data-party-id="{{editor.id}}" data-filter="{{#if filterPlayers}}players{{else}}all{{/if}}">
+    <div class="spb-editor-top">
+      <div class="spb-preview spb-badge spb-badge-xl"><img src="{{editor.icon}}" alt=""/></div>
+      <div class="spb-form-row spb-grow">
+        <label for="spb-name">{{localize "SPB.Party.name"}}</label>
+        <input id="spb-name" type="text" name="party-name" value="{{editor.name}}" maxlength="128" placeholder="{{localize 'SPB.Party.namePlaceholder'}}" autofocus/>
+      </div>
+    </div>
+
+    <fieldset class="spb-fieldset">
+      <legend>{{localize "SPB.Party.look"}}</legend>
+      <input type="hidden" name="party-icon" value="{{editor.icon}}"/>
+      <input type="hidden" name="party-color" value="{{editor.color}}"/>
+      <div class="spb-picker-row">
+        <span class="spb-picker-label">{{localize "SPB.Party.icon"}}</span>
+        <div class="spb-glyphs">
+          {{#each glyphs}}
+          <button type="button" class="spb-glyph" data-icon="{{this.path}}" aria-pressed="{{this.selected}}" aria-label="{{this.name}}">
+            <span class="spb-badge"><img src="{{this.path}}" alt=""/></span>
+          </button>
+          {{/each}}
+          <button type="button" class="spb-glyph spb-custom-icon" aria-pressed="{{#if customIcon}}true{{else}}false{{/if}}" data-tooltip="{{localize 'SPB.Party.pickIcon'}}" aria-label="{{localize 'SPB.Party.pickIcon'}}">
+            <i class="fa-solid fa-image"></i>
+          </button>
+        </div>
+      </div>
+      <div class="spb-picker-row">
+        <span class="spb-picker-label">{{localize "SPB.Party.color"}}</span>
+        <div class="spb-swatches">
+          {{#each colors}}
+          <button type="button" class="spb-swatch" style="--swatch: {{this.value}}" data-color="{{this.value}}" aria-pressed="{{this.selected}}" aria-label="{{this.value}}"></button>
+          {{/each}}
+          <input type="color" name="party-color-custom" value="{{editor.color}}" class="spb-color-input" data-tooltip="{{localize 'SPB.Party.customColor'}}" aria-label="{{localize 'SPB.Party.customColor'}}"/>
+        </div>
+      </div>
+      <label class="spb-check">
+        <input type="checkbox" name="party-visible" {{#if editor.visible}}checked{{/if}}/>
+        <span>{{localize "SPB.Party.visible"}}</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="spb-fieldset spb-members-picker">
+      <legend>{{localize "SPB.Party.members"}} <span class="spb-selected-count"></span></legend>
+      <div class="spb-member-tools">
+        <div class="spb-segment" role="group">
+          {{#unless noPlayers}}<button type="button" class="spb-filter" data-filter="players" aria-pressed="false">{{localize "SPB.Manage.filterPlayers"}}</button>{{/unless}}
+          <button type="button" class="spb-filter" data-filter="all" aria-pressed="false">{{localize "SPB.Manage.filterAll"}}</button>
+        </div>
+        <input type="search" class="spb-search" placeholder="{{localize 'SPB.Manage.search'}}"/>
+      </div>
+      <ul class="spb-actor-list">
+        {{#each actors}}
+        <li class="spb-actor-row" data-player="{{this.player}}" data-name="{{this.name}}">
+          <label><input type="checkbox" name="member" value="{{this.id}}" {{#if this.checked}}checked{{/if}}/>
+            <img src="{{this.img}}" alt=""/><span>{{this.name}}</span>{{#if this.player}}<i class="fa-solid fa-user spb-player-mark" data-tooltip="{{localize 'SPB.Manage.playerCharacter'}}"></i>{{/if}}</label>
+        </li>
+        {{else}}
+        <li class="spb-hint">{{localize "SPB.Manage.noActors"}}</li>
+        {{/each}}
+        <li class="spb-hint spb-no-match" hidden>{{localize "SPB.Manage.noMatch"}}</li>
+      </ul>
+    </fieldset>
+
+
+    <footer class="spb-editor-actions">
+      <button type="button" data-action="cancelEdit">{{localize "SPB.Manage.cancel"}}</button>
+      <button type="button" class="spb-primary" data-action="saveParty"><i class="fa-solid fa-floppy-disk"></i> {{localize "SPB.Manage.save"}}</button>
+    </footer>
+  </div>
+  {{else}}
+  <div class="spb-list spb-scroll">
+    {{#if playerMode}}
+    <p class="spb-hint">{{localize "SPB.Manage.playerHint"}}</p>
+    {{else}}
+    <div class="spb-toolbar">
+      <p class="spb-hint">{{localize "SPB.Manage.hint"}}</p>
+      <button type="button" class="spb-primary" data-action="newParty"><i class="fa-solid fa-plus"></i> {{localize "SPB.Manage.new"}}</button>
+    </div>
+    {{/if}}
+    <ul class="spb-party-rows">
+      {{#each parties}}
+      <li class="spb-party-row" data-party-id="{{this.id}}" style="--spb-color: {{this.color}}">
+        <div class="spb-badge spb-badge-md {{#unless this.glyph}}spb-custom{{/unless}}"><img src="{{this.icon}}" alt=""/></div>
+        <div class="spb-party-main">
+          <span class="spb-party-name">{{this.name}}</span>
+          <span class="spb-party-sub">
+            {{this.memberLabel}}{{#unless ../playerMode}} &middot; {{this.markerLabel}}{{/unless}}
+            {{#unless this.visible}}<span class="spb-pill"><i class="fa-solid fa-eye-slash"></i> {{localize "SPB.Party.gmOnly"}}</span>{{/unless}}
+          </span>
+        </div>
+        {{#if ../playerMode}}
+        <button type="button" data-action="openParty">{{localize "SPB.Manage.open"}}</button>
+        {{else}}
+        <div class="spb-party-actions">
+          <button type="button" class="spb-btn-small" data-action="openParty"><i class="fa-solid fa-up-right-from-square"></i> {{localize "SPB.Manage.open"}}</button>
+          <button type="button" class="spb-btn-icon" data-action="placeMarker" data-tooltip="{{localize 'SPB.Manage.place'}}" aria-label="{{localize 'SPB.Manage.place'}}"><i class="fa-solid fa-location-dot"></i></button>
+          <button type="button" class="spb-btn-icon" data-action="editParty" data-tooltip="{{localize 'SPB.Manage.edit'}}" aria-label="{{localize 'SPB.Manage.edit'}}"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" class="spb-btn-icon spb-danger" data-action="deleteParty" data-tooltip="{{localize 'SPB.Manage.delete'}}" aria-label="{{localize 'SPB.Manage.delete'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        {{/if}}
+      </li>
+      {{else}}
+      <li class="spb-empty">
+        <i class="fa-solid fa-flag"></i>
+        <p>{{#if playerMode}}{{localize "SPB.Manage.emptyPlayer"}}{{else}}{{localize "SPB.Manage.empty"}}{{/if}}</p>
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}
+</div>

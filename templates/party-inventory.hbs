@@ -1,0 +1,43 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if missing}}
+  <p class="spb-hint">{{localize "SPB.Notice.noParty"}}</p>
+  {{else}}
+  {{#if inventory.available}}
+  <div class="spb-section">
+    <h3 class="spb-section-title"><span>{{localize "SPB.Inventory.stash"}}</span>{{#if inventory.worth}}<small>{{localize "SPB.Inventory.worth" value=inventory.worth}}</small>{{/if}}</h3>
+    <ul class="spb-items">
+      {{#each inventory.stash}}
+      <li class="spb-item">
+        <img src="{{this.img}}" alt=""/>
+        <span class="spb-item-name">{{this.name}}{{#if this.many}} <em>&times;{{this.quantity}}</em>{{/if}}</span>
+        {{#if this.covered}}<span class="spb-pill" data-tooltip="{{localize 'SPB.Inventory.unidentified'}}"><i class="fa-solid fa-question"></i></span>{{/if}}
+        <span class="spb-item-value">{{this.value}}</span>
+      </li>
+      {{else}}
+      <li class="spb-hint">{{localize "SPB.Inventory.emptyStash"}}</li>
+      {{/each}}
+    </ul>
+  </div>
+  {{#if inventory.pool.length}}
+  <div class="spb-section">
+    <h3 class="spb-section-title"><span>{{localize "SPB.Inventory.pool"}}</span><small>{{localize "SPB.Inventory.poolHint"}}</small></h3>
+    <ul class="spb-items">
+      {{#each inventory.pool}}
+      <li class="spb-item">
+        <img src="{{this.img}}" alt=""/>
+        <span class="spb-item-name">{{this.name}}{{#if this.many}} <em>&times;{{this.quantity}}</em>{{/if}}</span>
+        {{#if this.covered}}<span class="spb-pill" data-tooltip="{{localize 'SPB.Inventory.unidentified'}}"><i class="fa-solid fa-question"></i></span>{{/if}}
+        <span class="spb-item-value">{{this.value}}</span>
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{/if}}
+  <div class="spb-actions">
+    <button type="button" data-action="openLedger" data-tab="stash"><i class="fa-solid fa-book-open"></i> {{localize "SPB.Inventory.open"}}</button>
+  </div>
+  {{else}}
+  <p class="spb-hint">{{inventory.hint}}</p>
+  {{/if}}
+  {{/if}}
+</section>

@@ -1,0 +1,15 @@
+<header class="spb-header">
+  {{#if missing}}
+  <p class="spb-hint">{{localize "SPB.Notice.noParty"}}</p>
+  {{else}}
+  <div class="spb-badge spb-badge-lg {{#unless glyph}}spb-custom{{/unless}}"><img src="{{icon}}" alt=""/></div>
+  <div class="spb-header-text">
+    <h2 class="spb-header-name">{{party.name}}</h2>
+    <p class="spb-header-sub">
+      <span><i class="fa-solid fa-users"></i> {{memberLabel}}</span>
+      {{#if treasury.available}}<span><i class="fa-solid fa-coins"></i> {{treasury.fundText}}</span>{{/if}}
+      {{#unless party.visible}}<span class="spb-pill"><i class="fa-solid fa-eye-slash"></i> {{localize "SPB.Party.gmOnly"}}</span>{{/unless}}
+    </p>
+  </div>
+  {{/if}}
+</header>

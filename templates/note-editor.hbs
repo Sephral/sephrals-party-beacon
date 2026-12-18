@@ -1,0 +1,36 @@
+<div class="spb-manage-body">
+  <div class="spb-editor spb-scroll">
+    <div class="spb-form-row">
+      <label for="spb-note-title">{{localize "SPB.Notes.titleField"}}</label>
+      <input id="spb-note-title" type="text" name="note-title" value="{{note.title}}" maxlength="120" placeholder="{{localize 'SPB.Notes.titlePlaceholder'}}"/>
+    </div>
+    <div class="spb-note-meta-grid">
+      <div class="spb-form-row">
+        <label for="spb-note-status">{{localize "SPB.Notes.statusField"}}</label>
+        <select id="spb-note-status" name="note-status">{{#each statuses}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>{{/each}}</select>
+      </div>
+      <div class="spb-form-row">
+        <label for="spb-note-priority">{{localize "SPB.Notes.priorityField"}}</label>
+        <select id="spb-note-priority" name="note-priority">{{#each priorities}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>{{/each}}</select>
+      </div>
+      <div class="spb-form-row spb-grow">
+        <label for="spb-note-tags">{{localize "SPB.Notes.tagsField"}}</label>
+        <input id="spb-note-tags" type="text" name="note-tags" value="{{tags}}" maxlength="200" placeholder="{{localize 'SPB.Notes.tagsPlaceholder'}}"/>
+      </div>
+    </div>
+    <div class="spb-form-row spb-note-body-row">
+      <label for="spb-note-body">{{localize "SPB.Notes.bodyField"}}</label>
+      <textarea id="spb-note-body" name="note-body" maxlength="20000" placeholder="{{localize 'SPB.Notes.bodyPlaceholder'}}">{{note.body}}</textarea>
+      <small class="spb-hint">{{localize "SPB.Notes.bodyHint"}}</small>
+    </div>
+    <label class="spb-check spb-note-shared">
+      <input type="checkbox" name="note-shared" {{#if note.shared}}checked{{/if}}/>
+      <span>{{localize "SPB.Notes.sharedField"}}</span>
+    </label>
+    <p class="spb-hint spb-note-shared-hint">{{localize "SPB.Notes.sharedHint"}}</p>
+    <footer class="spb-editor-actions">
+      <button type="button" data-action="cancel">{{localize "SPB.Manage.cancel"}}</button>
+      <button type="button" class="spb-primary" data-action="saveNote"><i class="fa-solid fa-floppy-disk"></i> {{localize "SPB.Manage.save"}}</button>
+    </footer>
+  </div>
+</div>

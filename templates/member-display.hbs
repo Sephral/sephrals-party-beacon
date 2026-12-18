@@ -1,0 +1,75 @@
+<div class="spb-manage-body">
+  <div class="spb-scroll spb-fields-body">
+    <p class="spb-hint spb-fields-intro">{{localize "SPB.Fields.intro" system=system}}</p>
+
+    {{#if hasActors}}
+    <div class="spb-sample-row">
+      <label for="spb-sample">{{localize "SPB.Fields.preview"}}</label>
+      <select id="spb-sample" class="spb-sample-select">
+        {{#each actors}}<option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>{{/each}}
+      </select>
+    </div>
+    {{else}}
+    <p class="spb-hint">{{localize "SPB.Fields.noActors"}}</p>
+    {{/if}}
+
+    <ul class="spb-field-list">
+      <li class="spb-field-head" aria-hidden="true">
+        <span class="spb-fh-move"></span><span class="spb-fh-on">{{localize "SPB.Fields.show"}}</span>
+        <span class="spb-fh-name">{{localize "SPB.Fields.field"}}</span><span class="spb-fh-preview">{{localize "SPB.Fields.reads"}}</span>
+        <span class="spb-fh-who">{{localize "SPB.Fields.whoSees"}}</span><span class="spb-fh-del"></span>
+      </li>
+      {{#each rows}}
+      <li class="spb-field-row {{#unless this.on}}spb-field-off{{/unless}}" data-field-id="{{this.id}}">
+        <span class="spb-field-move">
+          <button type="button" class="spb-btn-mini" data-action="moveUp" {{#if this.first}}disabled{{/if}} aria-label="{{localize 'SPB.Fields.up'}}" data-tooltip="{{localize 'SPB.Fields.up'}}"><i class="fa-solid fa-chevron-up"></i></button>
+          <button type="button" class="spb-btn-mini" data-action="moveDown" {{#if this.last}}disabled{{/if}} aria-label="{{localize 'SPB.Fields.down'}}" data-tooltip="{{localize 'SPB.Fields.down'}}"><i class="fa-solid fa-chevron-down"></i></button>
+        </span>
+        <input type="checkbox" class="spb-field-on" {{#if this.on}}checked{{/if}} aria-label="{{localize 'SPB.Fields.show'}}"/>
+        <span class="spb-field-name"><i class="{{this.icon}}"></i><span class="spb-field-label">{{localize this.label}}</span><small>{{this.kindLabel}}{{#if this.custom}} &middot; {{this.path}}{{/if}}</small></span>
+        <span class="spb-field-preview" data-tooltip="{{this.preview}}">{{this.preview}}</span>
+        <select class="spb-field-who" aria-label="{{localize 'SPB.Fields.whoSees'}}">
+          {{selectOptions ../audiences selected=this.who valueAttr="value" labelAttr="label"}}
+        </select>
+        {{#if this.custom}}
+        <button type="button" class="spb-btn-icon spb-danger" data-action="removeField" aria-label="{{localize 'SPB.Fields.remove'}}" data-tooltip="{{localize 'SPB.Fields.remove'}}"><i class="fa-solid fa-trash"></i></button>
+        {{else}}<span class="spb-field-spacer"></span>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+
+    <fieldset class="spb-fieldset spb-custom-form">
+      <legend>{{localize "SPB.Fields.customTitle"}}</legend>
+      <p class="spb-hint">{{localize "SPB.Fields.customHint"}}</p>
+      <div class="spb-custom-grid">
+        <div class="spb-form-row">
+          <label for="spb-c-label">{{localize "SPB.Fields.customLabel"}}</label>
+          <input id="spb-c-label" type="text" name="custom-label" maxlength="40" placeholder="{{localize 'SPB.Fields.customLabelPlaceholder'}}"/>
+        </div>
+        <div class="spb-form-row">
+          <label for="spb-c-kind">{{localize "SPB.Fields.customKind"}}</label>
+          <select id="spb-c-kind" name="custom-kind">{{selectOptions kinds selected="number" valueAttr="value" labelAttr="label"}}</select>
+        </div>
+        <div class="spb-form-row spb-c-path">
+          <label for="spb-c-path">{{localize "SPB.Fields.customPath"}}</label>
+          <input id="spb-c-path" type="text" name="custom-path" list="spb-paths" maxlength="200" autocomplete="off" placeholder="system.attributes.hp"/>
+          <datalist id="spb-paths">{{#each paths}}<option value="{{this}}"></option>{{/each}}</datalist>
+        </div>
+        <div class="spb-form-row spb-c-icon">
+          <span class="spb-field-caption">{{localize "SPB.Fields.customIcon"}}</span>
+          <input type="hidden" name="custom-icon" value="fa-solid fa-heart"/>
+          <div class="spb-icon-grid">
+            {{#each icons}}<button type="button" class="spb-icon-pick" data-icon="{{this.value}}" aria-pressed="{{#if @first}}true{{else}}false{{/if}}" aria-label="{{this.name}}"><i class="{{this.value}}"></i></button>{{/each}}
+          </div>
+        </div>
+      </div>
+      <p class="spb-path-hint spb-hint"></p>
+      <div class="spb-actions">
+        <button type="button" class="spb-primary" data-action="addField"><i class="fa-solid fa-plus"></i> {{localize "SPB.Fields.add"}}</button>
+      </div>
+    </fieldset>
+  </div>
+  <footer class="spb-editor-actions spb-fields-footer">
+    <button type="button" data-action="resetFields"><i class="fa-solid fa-rotate-left"></i> {{localize "SPB.Fields.reset"}}</button>
+  </footer>
+</div>

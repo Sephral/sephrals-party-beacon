@@ -1,0 +1,73 @@
+<section class="tab {{tab.cssClass}} spb-view-{{view}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if missing}}
+  <p class="spb-hint">{{localize "SPB.Notice.noParty"}}</p>
+  {{else}}
+  {{#if summary}}
+  <div class="spb-summary spb-summary-{{summary.state}}">
+    <div class="spb-summary-bar" data-tooltip="{{localize 'SPB.Summary.health' percent=summary.percent}}"><span style="width: {{summary.percent}}%"></span></div>
+    <ul class="spb-summary-facts">
+      {{#each summary.facts}}<li class="spb-fact spb-fact-{{this.tone}}"><i class="{{this.icon}}"></i> {{this.text}}</li>{{/each}}
+    </ul>
+  </div>
+  {{/if}}
+  <div class="spb-members-tools">
+    <div class="spb-segment" role="group" aria-label="{{localize 'SPB.Members.view'}}">
+      <button type="button" class="spb-btn-small" data-action="setView" data-value="detailed" aria-pressed="{{#if (eq view 'detailed')}}true{{else}}false{{/if}}" data-tooltip="{{localize 'SPB.Members.viewDetailed'}}"><i class="fa-solid fa-table-list"></i></button>
+      <button type="button" class="spb-btn-small" data-action="setView" data-value="compact" aria-pressed="{{#if (eq view 'compact')}}true{{else}}false{{/if}}" data-tooltip="{{localize 'SPB.Members.viewCompact'}}"><i class="fa-solid fa-grip-lines"></i></button>
+    </div>
+    <div class="spb-segment" role="group" aria-label="{{localize 'SPB.Members.sort'}}">
+      <button type="button" class="spb-btn-small" data-action="setSort" data-value="party" aria-pressed="{{#if (eq sort 'party')}}true{{else}}false{{/if}}">{{localize "SPB.Members.sortParty"}}</button>
+      <button type="button" class="spb-btn-small" data-action="setSort" data-value="health" aria-pressed="{{#if (eq sort 'health')}}true{{else}}false{{/if}}">{{localize "SPB.Members.sortHealth"}}</button>
+    </div>
+    {{#if isGM}}<button type="button" class="spb-btn-small spb-tools-end" data-action="openFields"><i class="fa-solid fa-sliders"></i> {{localize "SPB.Fields.open"}}</button>{{/if}}
+  </div>
+  <ul class="spb-members">
+    {{#each members}}
+    <li class="spb-member {{#if this.attention}}spb-state-{{this.attention}}{{/if}}" data-actor-id="{{this.id}}">
+      <button type="button" class="spb-member-portrait" data-action="openActor" data-tooltip="{{localize 'SPB.Window.openActor'}}" aria-label="{{localize 'SPB.Window.openActor'}}">
+        <img class="spb-member-img" src="{{this.img}}" alt=""/>
+      </button>
+      <div class="spb-member-body">
+        <div class="spb-member-top">
+          <span class="spb-member-title">
+            <button type="button" class="spb-member-name" data-action="openActor">{{this.name}}</button>
+            {{#if this.subtitle}}<span class="spb-member-sub">{{this.subtitle}}</span>{{/if}}
+          </span>
+          {{#if this.pips.length}}{{#each this.pips}}
+          <span class="spb-chip spb-tone-{{this.tone}}" data-tooltip="{{localize this.label}}: {{this.text}}">
+            <i class="{{this.icon}}"></i>
+            {{#if this.dots}}<span class="spb-pips {{#if this.inverse}}spb-pips-inverse{{/if}}">{{#each this.pips}}<span class="spb-pip {{#if this}}on{{/if}}"></span>{{/each}}</span>
+            {{else}}<span>{{this.text}}</span>{{/if}}
+          </span>
+          {{/each}}{{/if}}
+          {{#each this.chips}}
+          <span class="spb-chip" data-tooltip="{{localize this.label}}"><i class="{{this.icon}}"></i>{{#if (eq this.kind 'flag')}}<span>{{localize this.label}}</span>{{else}}<span>{{this.text}}</span>{{/if}}</span>
+          {{/each}}
+          {{#if this.statuses.length}}
+          <span class="spb-statuses">
+            {{#each this.statuses}}<img src="{{this.img}}" alt="{{this.name}}" data-tooltip="{{this.name}}"/>{{/each}}
+          </span>
+          {{/if}}
+          {{#if this.canFind}}
+          <button type="button" class="spb-btn-icon" data-action="findToken" data-tooltip="{{localize 'SPB.Window.findToken'}}" aria-label="{{localize 'SPB.Window.findToken'}}"><i class="fa-solid fa-location-crosshairs"></i></button>
+          {{/if}}
+        </div>
+        {{#if this.bars.length}}
+        <div class="spb-bars">
+          {{#each this.bars}}
+          <div class="spb-res spb-tone-{{this.tone}} spb-bar-{{this.state}}" data-tooltip="{{localize this.label}}: {{this.text}}">
+            <i class="{{this.icon}}" aria-label="{{localize this.label}}"></i>
+            <span class="spb-bar"><span style="width: {{this.percent}}%"></span></span>
+            <span class="spb-res-text">{{this.text}}{{#if this.temp}} <em>+{{this.temp}}</em>{{/if}}</span>
+          </div>
+          {{/each}}
+        </div>
+        {{/if}}
+      </div>
+    </li>
+    {{else}}
+    <li class="spb-hint">{{#if isGM}}{{localize "SPB.Members.emptyGM"}}{{else}}{{localize "SPB.Members.empty"}}{{/if}}</li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</section>

@@ -1,0 +1,82 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if missing}}
+  <p class="spb-hint">{{localize "SPB.Notice.noParty"}}</p>
+  {{else}}
+  <div class="spb-notes-bar">
+    <div class="spb-segment" role="group" aria-label="{{localize 'SPB.Notes.title'}}">
+      {{#each noteTabs}}
+      <button type="button" class="spb-btn-small" data-action="setNoteTab" data-value="{{this.value}}" aria-pressed="{{this.pressed}}">{{this.label}} <span class="spb-count">{{this.count}}</span></button>
+      {{/each}}
+    </div>
+    {{#if isGM}}<button type="button" class="spb-btn-small spb-primary spb-tools-end" data-action="newNote"><i class="fa-solid fa-plus"></i> {{localize "SPB.Notes.new"}}</button>{{/if}}
+  </div>
+  {{#if noteCount}}
+  <div class="spb-notes-filter">
+    <input type="search" class="spb-note-search" placeholder="{{localize 'SPB.Notes.search'}}" aria-label="{{localize 'SPB.Notes.search'}}"/>
+    {{#if noteTags.length}}
+    <select class="spb-note-tagfilter" aria-label="{{localize 'SPB.Notes.tagFilter'}}">
+      <option value="">{{localize "SPB.Notes.allTags"}}</option>
+      {{#each noteTags}}<option value="{{this}}">{{this}}</option>{{/each}}
+    </select>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="spb-note-list">
+    {{#each noteViews}}
+    <article class="spb-note spb-priority-{{this.priority}} {{#if this.isDone}}spb-note-done{{/if}}" data-note-id="{{this.id}}" data-search="{{this.search}}" data-tags="{{this.tagsKey}}">
+      <header class="spb-note-head">
+        <div class="spb-note-titlebox">
+          <h3 class="spb-note-title">{{this.title}}</h3>
+          <div class="spb-note-badges">
+            <span class="spb-pill spb-status-{{this.status}}">{{this.statusLabel}}</span>
+            {{#if this.showPriority}}<span class="spb-pill spb-prio-{{this.priority}}"><i class="fa-solid fa-flag"></i> {{this.priorityLabel}}</span>{{/if}}
+            {{#each this.tags}}<span class="spb-pill spb-tag"><i class="fa-solid fa-tag"></i> {{this}}</span>{{/each}}
+            {{#if ../isGM}}<span class="spb-pill" data-tooltip="{{#if this.shared}}{{localize 'SPB.Notes.sharedTip'}}{{else}}{{localize 'SPB.Notes.secretTip'}}{{/if}}"><i class="fa-solid {{#if this.shared}}fa-eye{{else}}fa-lock{{/if}}"></i> {{#if this.shared}}{{localize "SPB.Notes.shared"}}{{else}}{{localize "SPB.Notes.secret"}}{{/if}}</span>{{/if}}
+          </div>
+          <div class="spb-note-date">{{this.dateLabel}}</div>
+        </div>
+        {{#if ../isGM}}
+        <div class="spb-note-actions">
+          <button type="button" class="spb-btn-icon" data-action="editNote" data-tooltip="{{localize 'SPB.Notes.edit'}}" aria-label="{{localize 'SPB.Notes.edit'}}"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" class="spb-btn-icon" data-action="toggleDone" data-tooltip="{{#if this.isDone}}{{localize 'SPB.Notes.reopen'}}{{else}}{{localize 'SPB.Notes.markDone'}}{{/if}}" aria-label="{{localize 'SPB.Notes.markDone'}}"><i class="fa-solid {{#if this.isDone}}fa-rotate-left{{else}}fa-check{{/if}}"></i></button>
+          <button type="button" class="spb-btn-icon" data-action="toggleNext" data-tooltip="{{#if this.isNext}}{{localize 'SPB.Notes.unsetNext'}}{{else}}{{localize 'SPB.Notes.setNext'}}{{/if}}" aria-label="{{localize 'SPB.Notes.setNext'}}" aria-pressed="{{this.isNext}}"><i class="fa-solid fa-bookmark"></i></button>
+          <button type="button" class="spb-btn-icon" data-action="archiveNote" data-tooltip="{{#if this.isArchived}}{{localize 'SPB.Notes.restore'}}{{else}}{{localize 'SPB.Notes.archive'}}{{/if}}" aria-label="{{localize 'SPB.Notes.archive'}}"><i class="fa-solid {{#if this.isArchived}}fa-box-open{{else}}fa-box-archive{{/if}}"></i></button>
+          <button type="button" class="spb-btn-icon" data-action="copyNote" data-tooltip="{{localize 'SPB.Notes.copy'}}" aria-label="{{localize 'SPB.Notes.copy'}}"><i class="fa-solid fa-copy"></i></button>
+          <button type="button" class="spb-btn-icon spb-danger" data-action="deleteNote" data-tooltip="{{localize 'SPB.Notes.delete'}}" aria-label="{{localize 'SPB.Notes.delete'}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        {{/if}}
+      </header>
+      {{#if this.html}}
+      <div class="spb-note-body {{#if this.collapsed}}is-collapsed{{/if}}">{{{this.html}}}</div>
+      {{#if this.collapsible}}<button type="button" class="spb-note-toggle" data-action="toggleNoteBody">{{this.toggleLabel}}</button>{{/if}}
+      {{/if}}
+    </article>
+    {{else}}
+    <div class="spb-empty">
+      <i class="fa-solid fa-note-sticky"></i>
+      <p>{{localize emptyKey}}</p>
+    </div>
+    {{/each}}
+    <p class="spb-hint spb-notes-nomatch" hidden>{{localize "SPB.Notes.noMatch"}}</p>
+  </div>
+
+  <details class="spb-beacons-box">
+    <summary>{{localize "SPB.Info.markers"}} <span class="spb-count">{{markers.length}}</span></summary>
+    <ul class="spb-markers">
+      {{#each markers}}
+      <li class="spb-marker-row" data-marker-id="{{this.id}}" data-scene-id="{{this.sceneId}}">
+        <i class="fa-solid fa-location-dot"></i>
+        <span class="spb-marker-scene">{{this.scene}}</span>
+        {{#if this.here}}<span class="spb-pill">{{localize "SPB.Info.here"}}</span>{{/if}}
+        {{#if this.hidden}}<span class="spb-pill" data-tooltip="{{localize 'SPB.Info.hiddenMarker'}}"><i class="fa-solid fa-eye-slash"></i></span>{{/if}}
+        {{#if this.canShow}}<button type="button" class="spb-btn-small" data-action="showMarker"><i class="fa-solid fa-crosshairs"></i> {{localize "SPB.Info.show"}}</button>{{/if}}
+        {{#if ../isGM}}<button type="button" class="spb-btn-small" data-action="selectMarker" data-tooltip="{{localize 'SPB.Info.selectHint'}}"><i class="fa-solid fa-up-down-left-right"></i> {{localize "SPB.Info.select"}}</button>{{/if}}
+      </li>
+      {{else}}
+      <li class="spb-hint">{{#if isGM}}{{localize "SPB.Info.noMarkersGM"}}{{else}}{{localize "SPB.Info.noMarkers"}}{{/if}}</li>
+      {{/each}}
+    </ul>
+  </details>
+  {{/if}}
+</section>

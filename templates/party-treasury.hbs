@@ -1,0 +1,29 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if missing}}
+  <p class="spb-hint">{{localize "SPB.Notice.noParty"}}</p>
+  {{else}}
+  {{#if treasury.available}}
+  <div class="spb-treasury">
+    <i class="fa-solid fa-coins"></i>
+    <span class="spb-treasury-amount">{{treasury.fundText}}</span>
+    <span class="spb-treasury-label">{{localize "SPB.Treasury.fund"}}</span>
+  </div>
+  {{#if treasury.pool}}<p class="spb-treasury-loot">{{localize "SPB.Treasury.loot" amount=treasury.poolText}}</p>{{/if}}
+  <div class="spb-section">
+    <h3 class="spb-section-title"><span>{{localize "SPB.Treasury.recent"}}</span></h3>
+    <ul class="spb-activity">
+      {{#each activity}}
+      <li><time>{{this.time}}</time><span>{{this.text}}</span></li>
+      {{else}}
+      <li class="spb-hint">{{localize "SPB.Treasury.noActivity"}}</li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="spb-actions">
+    <button type="button" data-action="openLedger" data-tab="balance"><i class="fa-solid fa-book-open"></i> {{localize "SPB.Treasury.open"}}</button>
+  </div>
+  {{else}}
+  <p class="spb-hint">{{treasury.hint}}</p>
+  {{/if}}
+  {{/if}}
+</section>

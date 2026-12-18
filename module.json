@@ -1,0 +1,45 @@
+{
+  "id": "sephrals-party-beacon",
+  "title": "Sephral’s Party Beacon",
+  "description": "Mark your party on the world map with a draggable beacon. Double click it to open the party window: every member with hit points, mana and conditions for your game system, the group inventory and the treasury from the Loot Ledger, and a quest log of notes. Several beacons can mark one party.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": 13,
+    "verified": "14.371"
+  },
+  "authors": [
+    {
+      "name": "Sephral",
+      "url": "https://github.com/Sephral"
+    }
+  ],
+  "url": "https://github.com/Sephral/sephrals-party-beacon.git",
+  "relationships": {
+    "recommends": [
+      {
+        "id": "sephrals-loot-ledger",
+        "type": "module",
+        "reason": "The party window shows the party inventory and the treasury of the Loot Ledger when this module is active.",
+        "manifest": "https://github.com/Sephral/sephrals-loot-ledger/releases/latest/download/module.json"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/spb.mjs"
+  ],
+  "styles": [
+    "styles/spb.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "lang/de.json"
+    }
+  ]
+}
