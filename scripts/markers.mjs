@@ -188,21 +188,21 @@ function activeTool() {
 }
 
 /**
- * Do the beacons take clicks right now? Only in the token layer with the select tool: the GM works on tiles in the tile
- * layer, and any other layer or tool must reach the map below.
+ * Do the beacons take clicks right now? In every layer, but only with the select tool (or none): the creation tools of
+ * walls, lights, drawings and the like must reach the map below.
  * @returns {boolean}
  */
 function hitsActive() {
   if ( placing ) return false;
-  return (canvas.activeLayer === canvas.tokens) && (!activeTool() || (activeTool() === "select"));
+  return !activeTool() || (activeTool() === "select");
 }
 
 /**
- * May the user drag beacons: the GM in the token layer?
+ * May the user drag beacons: the GM, in whatever layer the beacons take clicks?
  * @returns {boolean}
  */
 function canDragMarkers() {
-  return game.user.isGM && (canvas.activeLayer === canvas.tokens);
+  return game.user.isGM;
 }
 
 /* -------------------------------------------- */
@@ -275,6 +275,10 @@ export function refreshOverlay() {
 /** Put the names where their beacons are now, cheap enough to run on every pan. */
 export function positionOverlay() {
   if ( !globalThis.canvas?.ready ) return;
+  for ( const [id, hit] of hits ) {
+    const tile = canvas.scene.tiles.get(id);
+    if ( tile && !hit.destroyed ) sizeHit(hit, tile);
+  }
   for ( const [id, label] of labels ) {
     const tile = canvas.scene.tiles.get(id);
     if ( !tile ) continue;
@@ -388,6 +392,21 @@ let placing = null;
 /** The running drag of a beacon (GM): {id, offset, startX, startY, moved, center}, or null. */
 let dragging = null;
 
+/** The smallest size of a hit area on the screen, so a beacon on a huge map stays easy to hit. */
+const MIN_HIT_PX = 36;
+
+/**
+ * Size a hit area: the tile, but never smaller than a finger on the screen.
+ * @param {PIXI.Sprite} hit
+ * @param {TileDocument} tile
+ */
+function sizeHit(hit, tile) {
+  const scale = canvas.stage?.scale?.x || 1;
+  const min = MIN_HIT_PX / scale;
+  hit.width = Math.max(tile.width, min);
+  hit.height = Math.max(tile.height, min);
+}
+
 /**
  * Create, move and remove the hit areas so there is one for every beacon the user can see.
  * @param {Map<string, TileDocument>} wanted
@@ -423,8 +442,7 @@ function syncHits(wanted) {
     }
     const center = tileCenter(tile, generation());
     hit.position.set(center.x, center.y);
-    hit.width = tile.width;
-    hit.height = tile.height;
+    sizeHit(hit, tile);
     hit.angle = Number(tile.rotation) || 0;
     hit.cursor = (canDragMarkers() && !tile.locked) ? "grab" : "pointer";
   }
@@ -478,7 +496,7 @@ function onMarkerDown(id, event) {
   event.stopPropagation();
   hideTooltip();
   const now = performance.now();
-  if ( (lastClick.id === id) && ((now - lastClick.time) < 450) ) {
+  if ( (lastClick.id === id) && ((now - lastClick.time) < 600) ) {
     lastClick = {id: null, time: 0};
     void openParty(partyIdOf(tile));
     return;

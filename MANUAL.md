@@ -17,13 +17,13 @@ Several beacons can mark one party, for example the camp, the meeting place and 
 Choose *Place beacon on the map* in the party manager. The manager steps aside, a ghost of the beacon follows the pointer, and the next left click sets it and closes the manager. A right click or Escape cancels and brings the manager back. The beacon snaps to the grid like a core tile, hold Shift to place it freely. A new beacon is about a twentieth of the scene wide, so it fits a battle map as well as a world map.
 
 * **Open:** double click the beacon, or use the flag in the token controls. Players with exactly one visible party open it straight away, with several they pick one first.
-* **Move (GM):** with the token layer and the select tool active, drag the beacon. It snaps to the grid, Shift moves it freely. Lock the tile in its settings to keep it from moving.
+* **Move (GM):** with the select tool active in any layer, drag the beacon. It snaps to the grid, Shift moves it freely. Lock the tile in its settings to keep it from moving.
 * **Scale and turn (GM):** the beacon is a native tile. *Select* in the Info tab of the party window activates the tile layer and selects it, where you drag the corners and turn it as with any tile.
 * **Hide:** hide the tile like any tile, players neither see it nor its name.
 * **Tooltip:** rest the pointer on a beacon to see the name, the faces of the members and what you can do with it.
 * **Names:** the name of each party stands under its beacon. Turn it off with the setting *Show names on the map*.
 
-Only the token layer with the select tool takes clicks on a beacon. In every other layer or tool the beacon does not get in the way of the map. A token on top of a beacon always wins the click. A tile edited by the GM carries the name of the party, the picture and the color follow the party when you save it. Without an active scene the placement does nothing, open a scene first.
+A beacon takes clicks in every layer as long as the select tool is active. With a creation tool (walls, lights, drawings and the like) it does not get in the way of the map. On a huge map zoomed far out the click area never gets smaller than 36 pixels. A token on top of a beacon always wins the click. A tile edited by the GM carries the name of the party, the picture and the color follow the party when you save it. Without an active scene the placement does nothing, open a scene first.
 
 ## Party window
 
