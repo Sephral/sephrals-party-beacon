@@ -215,6 +215,12 @@ let overlay = null;
 /** The names by tile id. */
 const labels = new Map();
 
+/** The screen sized badges by tile id, shown when a tile is too small to see in the overview of a big map. */
+const badges = new Map();
+
+/** The smallest size of a beacon on the screen. */
+const MIN_SHOWN_PX = 32;
+
 /**
  * @returns {HTMLElement}
  */
@@ -232,6 +238,8 @@ function ensureOverlay() {
 export function clearOverlay() {
   for ( const label of labels.values() ) label.remove();
   labels.clear();
+  for ( const badge of badges.values() ) badge.remove();
+  badges.clear();
   hits.clear();
   if ( hitLayer && !hitLayer.destroyed ) hitLayer.destroy({children: true});
   hitLayer = null;
@@ -268,24 +276,73 @@ export function refreshOverlay() {
     label.style.setProperty("--spb-color", party?.color || "#e0a526");
     label.classList.toggle("spb-label-hidden", !!tile.hidden);
   }
+  for ( const [id, badge] of badges ) {
+    if ( wanted.has(id) ) continue;
+    badge.remove();
+    badges.delete(id);
+  }
+  for ( const [id, tile] of wanted ) syncBadge(id, tile);
   syncHits(wanted);
   positionOverlay();
 }
 
-/** Put the names where their beacons are now, cheap enough to run on every pan. */
+/**
+ * Create or update the badge of a beacon.
+ * @param {string} id
+ * @param {TileDocument} tile
+ */
+function syncBadge(id, tile) {
+  let badge = badges.get(id);
+  if ( !badge ) {
+    badge = document.createElement("div");
+    badge.innerHTML = "<img alt=\"\"/>";
+    ensureOverlay().append(badge);
+    badges.set(id, badge);
+  }
+  const party = findParty(partyIdOf(tile));
+  const tint = party ? markerTint(party) : null;
+  badge.className = "spb-ghost spb-badge spb-min" + (tint ? "" : " spb-custom");
+  badge.classList.toggle("spb-label-hidden", !!tile.hidden);
+  badge.style.setProperty("--spb-color", tint || "#e0a526");
+  const src = party ? markerIcon(party) : tile.texture?.src;
+  const img = badge.firstElementChild;
+  if ( img.getAttribute("src") !== src ) img.setAttribute("src", src);
+}
+
+/** Put the names and badges where their beacons are now, cheap enough to run on every pan. */
 export function positionOverlay() {
   if ( !globalThis.canvas?.ready ) return;
   for ( const [id, hit] of hits ) {
     const tile = canvas.scene.tiles.get(id);
     if ( tile && !hit.destroyed ) sizeHit(hit, tile);
   }
+  const scale = canvas.stage.scale.x;
+  for ( const [id, badge] of badges ) {
+    const tile = canvas.scene.tiles.get(id);
+    if ( !tile ) continue;
+    const small = Math.max(tile.width, tile.height) * scale < MIN_SHOWN_PX;
+    badge.hidden = !small;
+    if ( !small ) continue;
+    const point = screenPoint(tileCenter(tile, generation()));
+    badge.style.transform = `translate(${Math.round(point.x - MIN_SHOWN_PX / 2)}px, ${Math.round(point.y - MIN_SHOWN_PX / 2)}px)`;
+  }
   for ( const [id, label] of labels ) {
     const tile = canvas.scene.tiles.get(id);
     if ( !tile ) continue;
-    const center = tileCenter(tile, generation());
-    const point = canvas.clientCoordinatesFromCanvas({x: center.x, y: center.y + halfHeightOf(tile)});
-    label.style.transform = `translate(${Math.round(point.x)}px, ${Math.round(point.y)}px) translate(-50%, 4px)`;
+    const point = screenPoint(tileCenter(tile, generation()));
+    const below = Math.max(halfHeightOf(tile) * scale, MIN_SHOWN_PX / 2);
+    label.style.transform = `translate(${Math.round(point.x)}px, ${Math.round(point.y + below)}px) translate(-50%, 4px)`;
   }
+}
+
+/**
+ * Where a canvas point is on the screen. Unlike canvas.clientCoordinatesFromCanvas this also holds right after a pan,
+ * before the next frame has moved the stage.
+ * @param {{x: number, y: number}} point
+ * @returns {{x: number, y: number}}
+ */
+function screenPoint({x, y}) {
+  return canvas.stage.toGlobal({x, y});
 }
 
 /**
@@ -363,7 +420,7 @@ function moveGhost(center, look) {
     ensureOverlay().append(ghost);
   }
   const size = Number(ghost.dataset.size) * canvas.stage.scale.x;
-  const point = canvas.clientCoordinatesFromCanvas(center);
+  const point = screenPoint(center);
   ghost.style.width = ghost.style.height = `${Math.round(size)}px`;
   ghost.style.transform = `translate(${Math.round(point.x - size / 2)}px, ${Math.round(point.y - size / 2)}px)`;
 }

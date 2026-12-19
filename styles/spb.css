@@ -97,6 +97,19 @@
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 }
 
+/* The badge of a beacon that is too small to see, a fixed size on the screen */
+.spb-ghost.spb-min {
+  opacity: 1;
+}
+
+.spb-ghost.spb-min.spb-label-hidden {
+  opacity: 0.55;
+}
+
+.spb-ghost.spb-min[hidden] {
+  display: none;
+}
+
 .spb-placing-hint {
   position: absolute;
   top: 14px;
