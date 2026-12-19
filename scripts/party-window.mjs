@@ -76,6 +76,9 @@ export class PartyWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The party this window shows. */
   partyId = null;
 
+  /** Search text and tag filter of the notes, kept while the window draws again. */
+  #noteFilter = {partyId: null, search: "", tag: ""};
+
   /** The tab of the notes list: active, next, done or archived. */
   noteTab = "active";
 
@@ -269,7 +272,16 @@ export class PartyWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const root = this.element;
     const search = root.querySelector(".spb-note-search");
     const tag = root.querySelector(".spb-note-tagfilter");
+    if ( this.#noteFilter.partyId !== this.partyId ) this.#noteFilter = {partyId: this.partyId, search: "", tag: ""};
+    if ( search ) search.value = this.#noteFilter.search;
+    if ( tag ) {
+      tag.value = this.#noteFilter.tag;
+      // the tag is gone with its last note
+      if ( tag.value !== this.#noteFilter.tag ) tag.value = this.#noteFilter.tag = "";
+    }
     const apply = () => {
+      this.#noteFilter.search = search?.value ?? "";
+      this.#noteFilter.tag = tag?.value ?? "";
       const needle = (search?.value ?? "").trim().toLowerCase();
       const wanted = (tag?.value ?? "").toLowerCase();
       let shown = 0;
@@ -283,6 +295,7 @@ export class PartyWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     };
     search?.addEventListener("input", apply);
     tag?.addEventListener("change", apply);
+    apply();
   }
 
   /** @this {PartyWindow} */

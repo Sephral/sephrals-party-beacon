@@ -43,7 +43,7 @@ export function registerLiveHooks() {
   Hooks.on("updateSetting", changed => {
     if ( changed.key === `${MODULE_ID}.parties` || changed.key === `${MODULE_ID}.memberFields` ) refreshWindows();
     // The control button of a player shows only while a party is visible to them
-    if ( changed.key === `${MODULE_ID}.parties` && !game.user.isGM ) ui.controls?.render();
+    if ( changed.key === `${MODULE_ID}.parties` && !game.user.isGM ) ui.controls?.render({reset: true});
   });
   Hooks.on("updateActor", () => refreshWindows());
   for ( const name of ["createItem", "updateItem", "deleteItem"] ) {

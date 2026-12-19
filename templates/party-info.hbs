@@ -12,9 +12,9 @@
   </div>
   {{#if noteCount}}
   <div class="spb-notes-filter">
-    <input type="search" class="spb-note-search" placeholder="{{localize 'SPB.Notes.search'}}" aria-label="{{localize 'SPB.Notes.search'}}"/>
+    <input type="search" name="noteSearch" class="spb-note-search" placeholder="{{localize 'SPB.Notes.search'}}" aria-label="{{localize 'SPB.Notes.search'}}"/>
     {{#if noteTags.length}}
-    <select class="spb-note-tagfilter" aria-label="{{localize 'SPB.Notes.tagFilter'}}">
+    <select name="noteTag" class="spb-note-tagfilter" aria-label="{{localize 'SPB.Notes.tagFilter'}}">
       <option value="">{{localize "SPB.Notes.allTags"}}</option>
       {{#each noteTags}}<option value="{{this}}">{{this}}</option>{{/each}}
     </select>

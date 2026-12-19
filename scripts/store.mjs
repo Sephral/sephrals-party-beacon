@@ -47,8 +47,10 @@ export async function writeParties(parties) {
  * @returns {Promise<object>}
  */
 export async function saveParty(party) {
-  const clean = normalizeParty(party);
   const parties = readParties();
+  // Fields the caller does not edit (the notes) stay as they are
+  const known = party.id ? parties.find(entry => entry.id === party.id) : null;
+  const clean = normalizeParty(known ? {...known, ...party} : party);
   const index = parties.findIndex(entry => entry.id === clean.id);
   if ( index >= 0 ) parties[index] = clean;
   else parties.push(clean);
