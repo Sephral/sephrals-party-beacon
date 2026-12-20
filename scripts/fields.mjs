@@ -166,7 +166,8 @@ function levelText(paths) {
   return (actor, ctx) => {
     const classes = Object.values(actor?.classes ?? {}).filter(item => item?.name);
     if ( classes.length ) {
-      return {kind: "text", text: classes.map(item => `${item.name} ${num(item.system?.levels) ?? ""}`.trim()).join(" / ")};
+      // D&D 5e: class items with system.levels, Pathfinder 1e: class entries with level
+      return {kind: "text", text: classes.map(item => `${item.name} ${num(item.system?.levels ?? item.level) ?? ""}`.trim()).join(" / ")};
     }
     const level = num(firstAt(actor, paths));
     return level ? {kind: "text", text: ctx.t("SPB.Field.levelText", {level})} : null;
@@ -327,7 +328,11 @@ const PF1 = [
   field("ac", "shield-halved", "number", numberAt(["system.attributes.ac.normal.total", "system.attributes.ac.total"])),
   CONDITIONS(),
   field("nonlethal", "hand-fist", "number", numberAt("system.attributes.hp.nonlethal", {hideZero: true})),
-  field("perception", "eye", "number", numberAt("system.skills.per.mod", {signed: true}), {on: false, who: "owners"})
+  field("perception", "eye", "number", numberAt("system.skills.per.mod", {signed: true}), {on: false, who: "owners"}),
+  field("cmd", "hand-back-fist", "number", numberAt("system.attributes.cmd.total"), {on: false, who: "owners"}),
+  field("fortitude", "dumbbell", "number", numberAt("system.attributes.savingThrows.fort.total", {signed: true}), {on: false, who: "owners"}),
+  field("reflex", "person-running", "number", numberAt("system.attributes.savingThrows.ref.total", {signed: true}), {on: false, who: "owners"}),
+  field("will", "brain", "number", numberAt("system.attributes.savingThrows.will.total", {signed: true}), {on: false, who: "owners"})
 ];
 
 const SWADE = [
@@ -362,6 +367,17 @@ const DAGGERHEART = [
   field("evasion", "person-running", "number", numberAt("system.evasion")),
   field("level", "star", "text", levelText(["system.levelData.level.current"]), {subtitle: true}),
   CONDITIONS()
+];
+
+// Tormenta20 keeps life in "pv" and mana in "pm"; initiative and perception are skills
+const TORMENTA20 = [
+  HP("system.attributes.pv"),
+  field("level", "star", "text", levelText(["system.attributes.nivel.value"]), {subtitle: true}),
+  field("defense", "shield-halved", "number", numberAt("system.attributes.defesa.value")),
+  field("mana", "wand-sparkles", "bar", barAt("system.attributes.pm"), {tone: "mana"}),
+  CONDITIONS(),
+  field("initiative", "person-running", "number", numberAt("system.pericias.inic.value", {signed: true}), {on: false, who: "owners"}),
+  field("perception", "eye", "number", numberAt("system.pericias.perc.value", {signed: true}), {on: false, who: "owners"})
 ];
 
 const COC7 = [
@@ -410,7 +426,7 @@ const GENERIC = [
 /** The presets by game system id. */
 export const PRESETS = {
   dnd5e: DND5E, pf2e: PF2E, sf2e: PF2E, pf1: PF1, swade: SWADE, crucible: CRUCIBLE, daggerheart: DAGGERHEART, CoC7: COC7,
-  shadowdark: SHADOWDARK, projectfu: PROJECTFU, "dsa-41": DSA41
+  shadowdark: SHADOWDARK, projectfu: PROJECTFU, "dsa-41": DSA41, tormenta20: TORMENTA20
 };
 
 /**

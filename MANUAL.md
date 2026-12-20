@@ -67,6 +67,8 @@ The presets:
 | --- | --- |
 | D&D 5e | hit points, level and class, armor class, spell slots, conditions, death saves, inspiration, exhaustion. Off at first: passive Perception, speed, spell save DC, hit dice |
 | Pathfinder 2e and Starfinder 2e | hit points, level, armor class, conditions, hero points, focus points. Off at first: Perception, saving throws, class DC |
+| Pathfinder 1e | hit points, level, armor class, conditions, nonlethal damage. Off at first: Perception, CMD, saving throws |
+| Tormenta20 | hit points, level, defense, mana, conditions. Off at first: initiative, Perception |
 | Savage Worlds | wounds, fatigue, bennies, Parry, Toughness, conditions. Off at first: power points, rank |
 | Daggerheart | hit points, stress, hope, armor, evasion, level, conditions |
 | Crucible | health, level, physical defense, conditions, morale, wounds. Off at first: action, focus, heroism, madness |

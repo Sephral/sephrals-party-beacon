@@ -38,7 +38,7 @@ export const LEDGER_ID = "sephrals-loot-ledger";
 
 /** The Foundry and system versions the module was verified against (see the self-test). */
 export const TESTED_VERSIONS = {core: "14.371", dnd5e: "6.1.2", pf2e: "8.7.2", swade: "6.0.4", daggerheart: "2.13.4",
-  crucible: "0.12.0", "dsa-41": "14.0.0"};
+  crucible: "0.12.0", "dsa-41": "14.0.0", pf1: "11.11", sf2e: "1.7.2", tormenta20: "1.6.7"};
 
 /**
  * Read a setting of this module.

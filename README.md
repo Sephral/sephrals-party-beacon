@@ -12,7 +12,7 @@
 
 * **A beacon for the party:** a drawn icon in the color of the party with its name below. Drag it across the map, scale and turn it, and set more beacons when the group splits.
 * **The party at a glance:** portrait, level, hit points, mana, armor class and conditions of every member, and one line that tells who is badly hurt. Switch to a compact view or sort by the weakest first.
-* **Made for your game system:** ready presets for D&D 5e, Pathfinder 2e, Savage Worlds, Daggerheart and Crucible, and the token bars of any other system.
+* **Made for your game system:** ready presets for D&D 5e, Pathfinder 1e and 2e, Starfinder 2e, Savage Worlds, Daggerheart, Tormenta20 and Crucible, and the token bars of any other system.
 * **Yours to arrange:** switch fields on and off, change their order, decide who sees each one and add your own from any value of your actors.
 * **Notes like a quest log:** goals, rumors and promises with a status, a priority, tags and a plan for the next session. Share a note with the players or keep it to yourself.
 * **Inventory and treasury:** the party inventory, the loot and the party fund with its latest bookings, read from the Loot Ledger module.

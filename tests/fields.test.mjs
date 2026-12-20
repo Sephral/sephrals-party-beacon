@@ -225,3 +225,29 @@ test("suggestPaths offers numbers, short texts and value/max pairs", () => {
   assert.ok(!paths.some(path => path.includes("_hidden")));
   assert.ok(!paths.some(path => path.endsWith(".e")));
 });
+
+test("Tormenta20 reads life from pv, mana from pm and the initiative skill", () => {
+  const actor = {system: {attributes: {pv: {value: 20, max: 35}, pm: {value: 9, max: 15}, defesa: {value: 12}, nivel: {value: 5}},
+    pericias: {inic: {value: 4}, perc: {value: 5}}}};
+  const fields = resolveFields({fields: [{id: "initiative", on: true}], custom: []}, presetFor("tormenta20"));
+  const member = readMember(actor, fields, {isGM: true, isOwner: true}, {t: (key, data) => `Level ${data.level}`});
+  assert.equal(member.subtitle, "Level 5");
+  assert.deepEqual(member.bars.map(bar => bar.text), ["20 / 35", "9 / 15"]);
+  assert.deepEqual(member.chips.map(chip => chip.text), ["+4", "12"]);
+});
+
+test("Pathfinder 1e offers CMD and saving throws, off at first", () => {
+  const actor = {system: {attributes: {cmd: {total: 18}, savingThrows: {fort: {total: 5}}}}};
+  const ids = ["cmd", "fortitude"];
+  const preset = presetFor("pf1");
+  assert.ok(ids.every(id => preset.find(field => field.id === id)?.on === false));
+  const fields = resolveFields({fields: ids.map(id => ({id, on: true})), custom: []}, preset);
+  const member = readMember(actor, fields, {isGM: true, isOwner: true}, {t: key => key});
+  assert.deepEqual(member.chips.map(chip => chip.text), ["18", "+5"]);
+});
+
+test("Pathfinder 1e class entries carry their level", () => {
+  const actor = {classes: {fighter: {name: "Fighter", level: 3}}};
+  const member = readMember(actor, resolveFields(null, presetFor("pf1")), {isGM: true, isOwner: true}, {t: key => key});
+  assert.equal(member.subtitle, "Fighter 3");
+});
