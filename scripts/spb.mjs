@@ -8,6 +8,7 @@ import {MODULE_ID, TESTED_VERSIONS} from "./config.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {registerLiveHooks} from "./live.mjs";
 import {registerMarkerHooks} from "./markers.mjs";
 import {openManage} from "./party-manage.mjs";
@@ -22,6 +23,7 @@ import {markUsed, registerUsage} from "./usage.mjs";
 Hooks.once("init", () => {
   // First, so Sephral's Modules is the first entry in the settings
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{control: "spbParty", category: "adventure", order: 10}]});
   registerSettings();
   registerDebug();
   registerUsage(MODULE_ID, {
