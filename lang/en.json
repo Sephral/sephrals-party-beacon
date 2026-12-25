@@ -254,6 +254,8 @@
       "aup": "Endurance",
       "asp": "Astral energy",
       "kap": "Karma energy",
+      "hunger": "Hunger",
+      "thirst": "Thirst",
       "bar1": "First bar",
       "bar2": "Second bar"
     },
@@ -270,6 +272,12 @@
       "fine": "Everyone is on their feet.",
       "down": "Down: {names}",
       "critical": "Badly hurt: {names}",
+      "hurt": "Hurt: {names}",
+      "step": {
+        "half": "Below half: {names}",
+        "third": "Below a third: {names}",
+        "quarter": "Below a quarter: {names}"
+      },
       "conditionOne": "1 condition",
       "conditionMany": "{count} conditions"
     },
@@ -304,6 +312,7 @@
       "remove": "Remove field",
       "reset": "Reset to preset",
       "resetTitle": "Reset the member display?",
+      "resetYes": "Reset",
       "resetConfirm": "All switches, the order and your own fields are reset to the preset for {system}."
     },
     "Notes": {

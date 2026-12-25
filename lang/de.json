@@ -254,6 +254,8 @@
       "aup": "Ausdauer",
       "asp": "Astralenergie",
       "kap": "Karmaenergie",
+      "hunger": "Hunger",
+      "thirst": "Durst",
       "bar1": "Erster Balken",
       "bar2": "Zweiter Balken"
     },
@@ -270,6 +272,12 @@
       "fine": "Alle sind auf den Beinen.",
       "down": "Am Boden: {names}",
       "critical": "Schwer verletzt: {names}",
+      "hurt": "Verletzt: {names}",
+      "step": {
+        "half": "Unter der Hälfte: {names}",
+        "third": "Unter einem Drittel: {names}",
+        "quarter": "Unter einem Viertel: {names}"
+      },
       "conditionOne": "1 Zustand",
       "conditionMany": "{count} Zustände"
     },
@@ -304,6 +312,7 @@
       "remove": "Feld entfernen",
       "reset": "Auf Vorlage zurücksetzen",
       "resetTitle": "Anzeige zurücksetzen?",
+      "resetYes": "Zurücksetzen",
       "resetConfirm": "Alle Schalter, die Reihenfolge und deine eigenen Felder werden auf die Vorlage für {system} zurückgesetzt."
     },
     "Notes": {

@@ -41,7 +41,7 @@
           </span>
           {{/each}}{{/if}}
           {{#each this.chips}}
-          <span class="spb-chip" data-tooltip="{{localize this.label}}"><i class="{{this.icon}}"></i>{{#if (eq this.kind 'flag')}}<span>{{localize this.label}}</span>{{else}}<span>{{this.text}}</span>{{/if}}</span>
+          <span class="spb-chip{{#if this.warn}} spb-chip-warn{{/if}}" data-tooltip="{{localize this.label}}"><i class="{{this.icon}}"></i>{{#if (eq this.kind 'flag')}}<span>{{localize this.label}}</span>{{else}}<span>{{this.text}}</span>{{/if}}</span>
           {{/each}}
           {{#if this.statuses.length}}
           <span class="spb-statuses">

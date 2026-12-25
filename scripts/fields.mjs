@@ -66,19 +66,31 @@ function num(value) {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Shares of the health some systems tie penalties to, from the first to the worst. */
+export const HEALTH_STEPS = {half: 1 / 2, third: 1 / 3, quarter: 1 / 4};
+
 /**
  * A bar from a value and a maximum. Health bars say how hurt the member is, "inverse" counts the other way round
- * (a value that is marked, where more is worse).
+ * (a value that is marked, where more is worse). In a system with penalties below certain shares of the health
+ * ("steps") those shares decide how hurt the member is, and the bar names the worst one it is below.
  * @param {number} value
  * @param {number} max
- * @param {{temp?: number, inverse?: boolean, health?: boolean}} [options]
- * @returns {{kind: "bar", value: number, max: number, temp: number, percent: number, state: string, text: string}}
+ * @param {{temp?: number, inverse?: boolean, health?: boolean, steps?: string[]}} [options]
+ * @returns {{kind: "bar", value: number, max: number, temp: number, percent: number, state: string, text: string,
+ *   step?: string}}
  */
-export function makeBar(value, max, {temp = 0, inverse = false, health = false} = {}) {
+export function makeBar(value, max, {temp = 0, inverse = false, health = false, steps = null} = {}) {
   const left = inverse ? max - value : value;
   const percent = Math.min(Math.max(Math.round(left / max * 100), 0), 100);
-  const state = !health ? "plain" : (left <= 0) ? "down" : (percent <= 25) ? "critical" : (percent <= 60) ? "hurt" : "healthy";
-  return {kind: "bar", value, max, temp, percent, state, text: `${value} / ${max}`};
+  const bar = {kind: "bar", value, max, temp, percent, state: "plain", text: `${value} / ${max}`};
+  if ( !health ) return bar;
+  if ( steps ) {
+    const below = steps.filter(step => left / max < HEALTH_STEPS[step]);
+    bar.step = below.at(-1) ?? "";
+    bar.state = (left <= 0) ? "down" : (below.length === steps.length) ? "critical" : below.length ? "hurt" : "healthy";
+  }
+  else bar.state = (left <= 0) ? "down" : (percent <= 25) ? "critical" : (percent <= 60) ? "hurt" : "healthy";
+  return bar;
 }
 
 /**
@@ -88,16 +100,17 @@ export function makeBar(value, max, {temp = 0, inverse = false, health = false} 
  * @param {object} [options]
  * @param {boolean} [options.health]
  * @param {boolean} [options.inverse]
+ * @param {string[]} [options.steps]   Names from HEALTH_STEPS
  * @returns {Function}
  */
-export function barAt(path, {health = false, inverse = false} = {}) {
+export function barAt(path, {health = false, inverse = false, steps = null} = {}) {
   return actor => {
     const data = getPath(actor, path);
     if ( !data || (typeof data !== "object") ) return null;
     const max = num(data.effectiveMax ?? data.max);
     const value = num(data.value);
     if ( (max === null) || (value === null) || (max <= 0) ) return null;
-    return makeBar(value, max, {temp: Math.max(num(data.temp) ?? 0, 0), inverse, health});
+    return makeBar(value, max, {temp: Math.max(num(data.temp) ?? 0, 0), inverse, health, steps});
   };
 }
 
@@ -257,6 +270,23 @@ export function dsaWounds(actor) {
 }
 
 /**
+ * Hunger or thirst of a DSA 4.1 character, from -6 (starving) to 6 (overfed). Only while the optional rule is on, and
+ * only for the characters it counts: the players' heroes and others whose pools the GM has moved.
+ * @param {"hunger"|"thirst"} pool
+ * @returns {Function}
+ */
+export function dsaNeed(pool) {
+  return actor => {
+    if ( actor?.type !== "character" || !globalThis.game?.settings?.get("dsa-41", "hunger-thirst") ) return null;
+    const needs = getPath(actor, "system.special.needs");
+    const value = num(needs?.[pool]);
+    if ( value === null || !(actor.hasPlayerOwner || needs.hunger || needs.thirst) ) return null;
+    // from 5 on, in both directions, it makes checks harder
+    return {kind: "number", value, warn: Math.abs(value) >= 5, text: value > 0 ? `+${value}` : String(value).replace("-", "\u2212")};
+  };
+}
+
+/**
  * The first resource bar of the actor's token, for systems without a preset.
  * @param {"bar1"|"bar2"} bar
  * @returns {Function}
@@ -409,11 +439,13 @@ const PROJECTFU = [
 ];
 
 const DSA41 = [
-  field("lep", "heart", "bar", barAt("system.base.resources.vitality", {health: true}), {tone: "health"}),
+  field("lep", "heart", "bar", barAt("system.base.resources.vitality", {health: true, steps: ["half", "third", "quarter"]}), {tone: "health"}),
   field("aup", "wind", "bar", barAt("system.base.resources.endurance"), {tone: "stamina"}),
   field("asp", "wand-sparkles", "bar", barAt("system.base.resources.astralEnergy"), {tone: "mana"}),
   field("kap", "hands-praying", "bar", barAt("system.base.resources.karmicEnergy"), {tone: "faith"}),
   field("wounds", "droplet", "number", dsaWounds),
+  field("hunger", "utensils", "number", dsaNeed("hunger")),
+  field("thirst", "glass-water", "number", dsaNeed("thirst")),
   CONDITIONS()
 ];
 
@@ -644,7 +676,9 @@ export function readMember(actor, fields, viewer, ctx) {
 /**
  * The party in one glance: how healthy it is as a whole and who needs attention.
  * @param {{name: string, member: object}[]} members   Each with the result of readMember.
- * @returns {{percent: number, state: string, down: string[], critical: string[], conditions: number}|null}
+ * @returns {{percent: number, state: string, down: string[], critical: string[], hurt: string[],
+ *   steps: {step: string, names: string[]}[], conditions: number}|null}   A member of a system with steps is listed
+ *   under the worst step it is below, the worst step first, and not under critical or hurt.
  */
 export function summarize(members) {
   const withHealth = members.filter(entry => entry.member.health);
@@ -652,11 +686,15 @@ export function summarize(members) {
   const total = withHealth.reduce((sum, entry) => sum + entry.member.health.max, 0);
   const left = withHealth.reduce((sum, entry) => sum + Math.max(entry.member.health.value, 0), 0);
   const percent = total > 0 ? Math.min(Math.round(left / total * 100), 100) : 0;
+  const named = test => withHealth.filter(entry => test(entry.member.health)).map(entry => entry.name);
   return {
     percent,
     state: (percent <= 25) ? "critical" : (percent <= 60) ? "hurt" : "healthy",
-    down: withHealth.filter(entry => entry.member.health.state === "down").map(entry => entry.name),
-    critical: withHealth.filter(entry => entry.member.health.state === "critical").map(entry => entry.name),
+    down: named(health => health.state === "down"),
+    critical: named(health => !("step" in health) && health.state === "critical"),
+    hurt: named(health => !("step" in health) && health.state === "hurt"),
+    steps: Object.keys(HEALTH_STEPS).reverse().map(step => ({step, names: named(health => health.step === step && health.state !== "down")}))
+      .filter(entry => entry.names.length),
     conditions: members.reduce((sum, entry) => sum + entry.member.statuses.length, 0)
   };
 }

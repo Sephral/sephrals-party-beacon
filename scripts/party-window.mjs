@@ -241,6 +241,10 @@ export class PartyWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const facts = [];
     if ( summary.down.length ) facts.push({tone: "down", icon: "fa-solid fa-skull", text: t("SPB.Summary.down", {names: summary.down.join(", ")})});
     if ( summary.critical.length ) facts.push({tone: "critical", icon: "fa-solid fa-heart-crack", text: t("SPB.Summary.critical", {names: summary.critical.join(", ")})});
+    for ( const {step, names} of summary.steps ) {
+      facts.push({tone: step === "quarter" ? "critical" : "hurt", icon: "fa-solid fa-heart-crack", text: t(`SPB.Summary.step.${step}`, {names: names.join(", ")})});
+    }
+    if ( summary.hurt.length ) facts.push({tone: "hurt", icon: "fa-solid fa-heart-crack", text: t("SPB.Summary.hurt", {names: summary.hurt.join(", ")})});
     if ( summary.conditions ) facts.push({tone: "plain", icon: "fa-solid fa-bolt", text: t(summary.conditions === 1 ? "SPB.Summary.conditionOne" : "SPB.Summary.conditionMany", {count: summary.conditions})});
     if ( !facts.length ) facts.push({tone: "healthy", icon: "fa-solid fa-circle-check", text: t("SPB.Summary.fine")});
     return {percent: summary.percent, state: summary.state, facts};

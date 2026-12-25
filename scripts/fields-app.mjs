@@ -17,7 +17,8 @@ const {ApplicationV2, HandlebarsApplicationMixin, DialogV2} = foundry.applicatio
 
 /** Icons the GM can give an own field. */
 const ICONS = ["heart", "droplet", "bolt", "wand-sparkles", "shield-halved", "star", "coins", "skull", "eye", "clover",
-  "dumbbell", "brain", "person-running", "bed", "sun", "fire", "snowflake", "feather"];
+  "dumbbell", "brain", "person-running", "bed", "sun", "fire", "snowflake", "feather",
+  "utensils", "glass-water"];
 
 /**
  * The text a field reads on an actor, for the preview next to the field.
@@ -216,7 +217,7 @@ export class FieldsApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const confirmed = await DialogV2.confirm({
       window: {title: t("SPB.Fields.resetTitle"), icon: "fa-solid fa-rotate-left"},
       content: `<p>${foundry.utils.escapeHTML(t("SPB.Fields.resetConfirm", {system: game.system.title}))}</p>`,
-      yes: {label: t("SPB.Fields.reset")},
+      yes: {label: t("SPB.Fields.resetYes")},
       no: {label: t("SPB.Manage.cancel")},
       rejectClose: false
     });

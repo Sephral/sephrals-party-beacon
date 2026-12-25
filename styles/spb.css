@@ -185,12 +185,23 @@
   --spb-line: color-mix(in srgb, currentColor 22%, transparent);
   --spb-soft: color-mix(in srgb, currentColor 8%, transparent);
   --spb-faint: color-mix(in srgb, currentColor 62%, transparent);
+  /* the words in green, amber and red, mixed with the text color so they read on the parchment too */
+  --spb-well: color-mix(in srgb, #3fa34f 62%, currentColor);
+  --spb-hurt: color-mix(in srgb, #d9a22b 45%, currentColor);
+  --spb-down: color-mix(in srgb, #d8452f 70%, currentColor);
+}
+
+/* An empty box is an outline. Foundry draws it as a filled square that hardly shows on a dark window. */
+.spb input[type="checkbox"]:not(:checked) {
+  --checkbox-font-weight: 400;
+  --checkbox-background-color: currentColor;
 }
 
 .spb .spb-hint {
   margin: 6px 0;
   color: var(--spb-faint);
   font-style: italic;
+  text-wrap: balance;
 }
 
 .spb h2,
@@ -376,11 +387,15 @@
 
 .spb-fact-down,
 .spb-fact-critical {
-  color: #e0634f;
+  color: var(--spb-down);
+}
+
+.spb-fact-hurt {
+  color: var(--spb-hurt);
 }
 
 .spb-fact-healthy {
-  color: #5cb86a;
+  color: var(--spb-well);
 }
 
 .spb-members-tools {
@@ -607,6 +622,11 @@
   font-size: 12px;
   line-height: 1.55;
   white-space: nowrap;
+}
+
+.spb-chip-warn {
+  border-color: #d9a22b;
+  color: var(--spb-hurt);
 }
 
 .spb-chip i {
@@ -918,22 +938,22 @@
 
 .spb-note-badges .spb-pill.spb-status-next {
   border-color: #4a8fe0;
-  color: #6aa8ee;
+  color: color-mix(in srgb, #4a8fe0 60%, currentColor);
 }
 
 .spb-note-badges .spb-pill.spb-status-done {
   border-color: #4caf60;
-  color: #5cb86a;
+  color: var(--spb-well);
 }
 
 .spb-note-badges .spb-pill.spb-prio-high {
   border-color: #e0963a;
-  color: #e0963a;
+  color: color-mix(in srgb, #e0963a 50%, currentColor);
 }
 
 .spb-note-badges .spb-pill.spb-prio-urgent {
   border-color: #d2493a;
-  color: #e0634f;
+  color: var(--spb-down);
 }
 
 .spb-note-date {
@@ -1353,7 +1373,12 @@
   margin: 0 -12px -10px;
   padding: 10px 12px;
   border-top: 1px solid var(--spb-line);
-  background: var(--color-bg, var(--color-cool-5, #1b1a22));
+  background: var(--color-cool-5, #1b1a22);
+}
+
+body.theme-light .spb:not(.themed) .spb-editor-actions,
+.spb.themed.theme-light .spb-editor-actions {
+  background: var(--background, #dad9cd);
 }
 
 .spb-editor-actions button {
@@ -1419,7 +1444,8 @@
   background: var(--spb-soft);
 }
 
-.spb-field-row.spb-field-off {
+/* A field that is off is dim, its box is not: that is what you click to switch it on */
+.spb-field-row.spb-field-off > :not(.spb-field-on, :has(.spb-field-on)) {
   opacity: 0.55;
 }
 

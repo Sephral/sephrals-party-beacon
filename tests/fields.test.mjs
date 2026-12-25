@@ -202,6 +202,38 @@ test("readMember sorts the values into the subtitle, bars, dots, chips and condi
   assert.equal(readMember(hero, broken, viewer, ctx).bars.length, 2);
 });
 
+test("summarize: a system with penalties below shares of the health names the share", () => {
+  const read = (name, value, max = 30) => ({name, member: readMember({system: {base: {resources: {vitality: {value, max}}}}},
+    resolveFields(null, presetFor("dsa-41")), gm, ctx)});
+  const states = [30, 15, 14, 10, 9, 7, 0].map(value => read("x", value).member.health).map(h => [h.step, h.state]);
+  assert.deepEqual(states, [["", "healthy"], ["", "healthy"], ["half", "hurt"], ["half", "hurt"], ["third", "hurt"],
+    ["quarter", "critical"], ["quarter", "down"]]);
+  const summary = summarize([read("A", 30), read("B", 14), read("C", 9), read("D", 5), read("E", 0), read("F", 12)]);
+  assert.deepEqual(summary.steps, [{step: "quarter", names: ["D"]}, {step: "third", names: ["C"]}, {step: "half", names: ["B", "F"]}]);
+  assert.deepEqual([summary.down, summary.critical, summary.hurt], [["E"], [], []]);
+});
+
+test("hunger and thirst: only with the rule on and for the characters it counts", () => {
+  const actor = (needs, more = {}) => ({type: "character", hasPlayerOwner: true, system: {special: {needs}}, ...more});
+  const chips = a => readMember(a, resolveFields(null, presetFor("dsa-41")), gm, ctx).chips.map(c => [c.id, c.text]);
+  let on = true;
+  globalThis.game = {settings: {get: (scope, key) => (scope === "dsa-41" && key === "hunger-thirst") && on}};
+  try {
+    assert.deepEqual(chips(actor({hunger: -4, thirst: 2})), [["hunger", "\u22124"], ["thirst", "+2"]]);
+    assert.deepEqual(chips(actor({hunger: 0, thirst: 0})), [["hunger", "0"], ["thirst", "0"]]);
+    assert.deepEqual(chips(actor({hunger: 0, thirst: 0}, {hasPlayerOwner: false})), []);
+    assert.deepEqual(chips(actor({hunger: -1, thirst: 0}, {hasPlayerOwner: false})), [["hunger", "\u22121"], ["thirst", "0"]]);
+    assert.deepEqual(chips(actor({hunger: -1, thirst: 0}, {type: "creature"})), []);
+    const warned = needs => readMember(actor(needs), resolveFields(null, presetFor("dsa-41")), gm, ctx).chips.map(c => c.warn);
+    assert.deepEqual(warned({hunger: -5, thirst: -4}), [true, false]);
+    assert.deepEqual(warned({hunger: 6, thirst: 4}), [true, false]);
+    on = false;
+    assert.deepEqual(chips(actor({hunger: -4, thirst: 2})), []);
+  } finally {
+    delete globalThis.game;
+  }
+});
+
 test("summarize: the health of the whole party and who needs attention", () => {
   const read = (name, value) => ({name, member: readMember({system: {attributes: {hp: {value, max: 20}}}},
     resolveFields(null, presetFor("dnd5e")), gm, ctx)});
@@ -212,6 +244,9 @@ test("summarize: the health of the whole party and who needs attention", () => {
   assert.equal(summary.state, "hurt");
   assert.deepEqual(summary.down, ["C"]);
   assert.deepEqual(summary.critical, ["B"]);
+  assert.deepEqual(summary.hurt, []);
+  assert.deepEqual(summary.steps, []);
+  assert.deepEqual(summarize([read("A", 20), read("D", 12)]).hurt, ["D"]);
   assert.equal(summary.conditions, 1);
   assert.equal(summarize([{name: "N", member: readMember({system: {}}, resolveFields(null, presetFor("dnd5e")), gm, ctx)}]), null);
 });
