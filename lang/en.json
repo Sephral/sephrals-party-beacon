@@ -146,8 +146,10 @@
     "SELFTEST": {
       "Title": "Self-test",
       "Run": "Run self-test",
-      "Hint": "Checks the settings, the party model, the beacon geometry, the member fields and the texts, and reports to the GMs.",
+      "Hint": "Checks the settings, the party model, the beacon geometry, the member fields and the texts, and reports to you in the chat.",
       "Report": "Self-test, {checks} checks",
+      "Passed": "Party Beacon: self-test passed, {checks} checks.",
+      "Failed": "Party Beacon: the self-test found problems ({problems} of {checks} checks).",
       "AllGood": "Everything looks good.",
       "Problems": "Some checks failed:",
       "settingMissing": "The setting {key} is not registered.",

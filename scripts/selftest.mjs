@@ -1,6 +1,6 @@
 /**
  * The self-test: it checks the settings, the party model, the tile helpers and the texts, and reports the result as a
- * whisper to the GMs. It changes nothing. Run it from the settings menu or through the api.
+ * whisper to the GM who starts it. It changes nothing. Run it from the settings menu or through the api.
  */
 
 import {GLYPHS, MODULE_ID, TESTED_VERSIONS, glyphPath, isPartyTile, t} from "./config.mjs";
@@ -12,9 +12,11 @@ import {isLootLedgerActive} from "./sll-bridge.mjs";
 
 /**
  * Run the self-test and report it.
- * @returns {Promise<void>}
+ * @param {object} [options]
+ * @param {boolean} [options.report=true]   Also whisper the report to yourself
+ * @returns {Promise<{problems: string[], checks: number, notes: string[]}>}
  */
-export async function runSelfTest() {
+export async function runSelfTest({report = true} = {}) {
   const result = checkAll();
   const {problems, notes} = result;
   let checks = result.checks;
@@ -22,6 +24,11 @@ export async function runSelfTest() {
   checks++;
   if ( missingIcons.length ) problems.push(t("SPB.SELFTEST.iconsMissing", {files: missingIcons.join(", ")}));
   const ok = (problems.length === 0);
+  const summary = ok ? t("SPB.SELFTEST.Passed", {checks}) : t("SPB.SELFTEST.Failed", {problems: problems.length, checks});
+  if ( ok ) ui.notifications.info(summary);
+  else ui.notifications.warn(summary, {permanent: true});
+  console.log(`${MODULE_ID} | self-test: ${checks} checks, ${problems.length} problems`);
+  if ( !report ) return {problems, checks, notes};
   const lines = [
     `<h3><i class="fa-solid ${ok ? "fa-check" : "fa-triangle-exclamation"}"></i> ${t("SPB.SELFTEST.Report", {checks})}</h3>`,
     ok ? `<p>${t("SPB.SELFTEST.AllGood")}</p>`
@@ -30,9 +37,10 @@ export async function runSelfTest() {
   if ( notes.length ) lines.push(`<ul>${notes.map(note => `<li>${note}</li>`).join("")}</ul>`);
   await ChatMessage.create({
     content: `<div class="spb-selftest">${lines.join("")}</div>`,
-    whisper: ChatMessage.getWhisperRecipients("GM")
+    whisper: [game.user.id],
+    speaker: {alias: game.modules.get(MODULE_ID)?.title}
   });
-  console.log(`${MODULE_ID} | self-test: ${checks} checks, ${problems.length} problems`);
+  return {problems, checks, notes};
 }
 
 /**

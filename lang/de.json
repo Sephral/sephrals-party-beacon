@@ -146,8 +146,10 @@
     "SELFTEST": {
       "Title": "Selbsttest",
       "Run": "Selbsttest starten",
-      "Hint": "Prüft die Einstellungen, das Gruppenmodell, die Leuchtfeuer-Geometrie, die Felder der Mitglieder und die Texte und berichtet an die Spielleitung.",
+      "Hint": "Prüft die Einstellungen, das Gruppenmodell, die Leuchtfeuer-Geometrie, die Felder der Mitglieder und die Texte und berichtet dir im Chat.",
       "Report": "Selbsttest, {checks} Prüfungen",
+      "Passed": "Party Beacon: Selbsttest bestanden, {checks} Prüfungen.",
+      "Failed": "Party Beacon: Der Selbsttest hat Auffälligkeiten gefunden ({problems} von {checks} Prüfungen).",
       "AllGood": "Alles sieht gut aus.",
       "Problems": "Einige Prüfungen sind fehlgeschlagen:",
       "settingMissing": "Die Einstellung {key} ist nicht registriert.",

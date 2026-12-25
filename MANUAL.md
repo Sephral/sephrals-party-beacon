@@ -148,7 +148,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 | `openManage(options)` | Opens the party manager, `{playerMode: true}` for the player picker |
 | `parties()` | The parties of the world, cleaned |
 | `isLootLedgerActive()` | Whether the Loot Ledger module runs |
-| `selfTest()` | The self test (GM) |
+| `runSelfTest(options)` | The self test (GM), `{report: false}` without the chat message |
 | `saveDebugFile()` | Saves the debug file (GM) |
 | `samples()` | Lists the sample windows with made-up data |
 

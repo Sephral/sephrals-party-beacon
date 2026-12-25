@@ -64,7 +64,9 @@ Hooks.once("ready", () => {
       parties: readParties,
       /** Whether the Loot Ledger module runs. */
       isLootLedgerActive,
-      /** The self-test (GM). */
+      /** The self-test (GM), {report: false} without the chat message. */
+      runSelfTest,
+      /** The same under its first name. */
       selfTest: runSelfTest,
       /** Saves the debug file of Sephral's modules (GM): about one chat message, or without an id the latest state. */
       saveDebugFile: messageId => saveDebugFile(messageId ?? null, {moduleId: MODULE_ID}),
